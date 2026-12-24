@@ -2,7 +2,9 @@ import streamlit as st
 from scheduler import generate_roster
 
 DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
-TABLES = ["employees", "brands", "processes", "assignments", "leaves", "holidays", "overrides"]
+TABLES = ["employees", "brands", "processes", "assignments",
+          "leaves", "holidays", "overrides"]
+
 def by_id(rows):
     return sorted(rows, key=lambda r: r["id"])
 
@@ -21,7 +23,9 @@ def show_manage(db, load):
     st.subheader("Manage data")
     if "msg" in st.session_state:
         st.success(st.session_state.msg)
-        t1, t2, t3, t4, t5 = st.tabs(["Assignments", "Employees", "Brands & processes", "Holidays", "Pods"])
+    t1, t2, t3, t4, t5 = st.tabs(["Assignments", "Employees",
+                                  "Brands & processes", "Holidays", "Pods"])
+
     with t1:
         e = st.selectbox("Employee", by_id(data["employees"]),
                          format_func=lambda x: x["name"], key="a_emp")
@@ -118,5 +122,5 @@ def show_manage(db, load):
         pod = st.selectbox("Pod", pods, format_func=lambda x: x["name"], key="pod_edit")
         lead = st.text_input("Pod lead", pod["lead_name"], key=f'lead{pod["id"]}')
         if st.button("Save pod lead") and lead.strip():
-            db.table("pods").update({"lead namme": lead.strip()}).eq("id", pod["id"]).execute()
+            db.table("pods").update({"lead_name": lead.strip()}).eq("id", pod["id"]).execute()
             refresh()

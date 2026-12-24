@@ -15,10 +15,14 @@ db = create_client(st.secrets["SUPABASE_URL"], st.secrets["SUPABASE_KEY"])
 
 def load(table):
     return db.table(table).select("*").execute().data
-password = st.sidebar.text_input("Password", type="password")
 
+st.title("Smart Roster Management System")
+password = st.sidebar.text_input("Password", type="password")
 if password != st.secrets["APP_PASSWORD"]:
-    st.info("Enter the password to continue")
+    if password:
+        st.error("Wrong password. Please try again.")
+    else:
+        st.info("Enter the password in the sidebar to continue.")
     st.stop()
 
 st.sidebar.title("Smart Roster")
@@ -26,19 +30,14 @@ page = st.sidebar.radio("Menu", ["Roster", "Coverage gaps", "Leave",
                                  "Edit roster", "Manage data"])
 year = st.sidebar.number_input("Year", 2026, 2030, 2027)
 month = st.sidebar.number_input("Month", 1, 12, 1)
+clicked = st.sidebar.button("Generate Roster", type="primary")
 
-if st.sidebar.button("Generate Roster", type="primary"):
+if clicked or "result" not in st.session_state:
     tables = ["employees", "brands", "processes", "assignments",
               "leaves", "holidays", "overrides"]
     data = {t: load(t) for t in tables}
     roster, gaps = generate_roster(year, month, **data)
     st.session_state.result = (year, month, data, roster, gaps)
-
-st.title("Smart Roster Management System")
-
-if "result" not in st.session_state:
-    st.info("Choose a month in the sidebar and click Generate Roster.")
-    st.stop()
 
 y, m, data, roster, gaps = st.session_state.result
 st.caption(f"Showing {m}/{y} · Coverage gaps: {len(gaps)}")
@@ -46,8 +45,7 @@ st.caption(f"Showing {m}/{y} · Coverage gaps: {len(gaps)}")
 if page == "Roster":
     work = {}
     for r in roster:
-        work.setdefault((r["employee"], r["date"]), set()).add(
-            r["brand"].replace("Brand ", "B"))
+        work.setdefault((r["employee"], r["date"]), set()).add(r["brand"])
     leave_set = {(l["employee_id"], l["leave_date"]) for l in data["leaves"]}
 
     grid = []
@@ -73,9 +71,15 @@ elif page == "Coverage gaps":
         st.dataframe(gaps, hide_index=True)
     else:
         st.success("Every required job is covered.")
+
     owed = [r for r in roster if r["role"].startswith("Off day")]
     st.subheader(f"Worked on weekly off: {len(owed)}")
     st.dataframe(owed, hide_index=True)
+
+    pref = {e["name"]: e["preferred_off"] for e in data["employees"]}
+    broken = [r for r in roster if pref[r["employee"]] == r["day"]]
+    st.subheader(f"Preferred off not met: {len(broken)}")
+    st.dataframe(broken, hide_index=True)
 
 elif page == "Leave":
     show_leave_form(db, load)
