@@ -5,7 +5,7 @@ A browser-based tool that helps an operations manager plan, check and adjust a m
 
 **Live app:** **Live app:** [Smart Roster Management System]( https://j-smart-roster-management-system.streamlit.app) (password is shared in the submission email)
 
-**Stack:** Python, Streamlit, Supabase (PostgreSQL)
+**Stack:** Python, Streamlit, Supabase 
 
 ## What it does
 
@@ -32,6 +32,10 @@ The scheduling logic (`scheduler.py`) is kept separate from the screens. It is a
 | `changes.py` | Leave and its impact |
 | `edit.py` | Manual edits and validation |
 | `manage.py` | Data management |
+
+## Why this approach: 
+
+I chose Python and Streamlit because I'm most comfortable with Python and could focus on the scheduling logic. Supabase gave me a hosted PostgreSQL database. I used simple rules instead of an optimisation solver so every decision can be explained, though it may not always find the best roster.
 
 ## Setup
 
@@ -95,4 +99,4 @@ I'd make preferred offs count while generating, schedule comp-offs, add an appro
 
 ## Use of AI
 
-I used Claude as an AI assistant throughout the development process, and it generated most of the code based on the requirements and changes I described. I set up the Supabase database and project, tested the features, identified issues, and guided the necessary changes to make the application work as expected. I also worked on the pod lead editing and password check features and handled the deployment.
+I used Claude for assistance.
