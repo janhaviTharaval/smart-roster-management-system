@@ -32,13 +32,17 @@ year = st.sidebar.number_input("Year", 2026, 2030, 2027)
 month = st.sidebar.number_input("Month", 1, 12, 1)
 clicked = st.sidebar.button("Generate Roster", type="primary")
 
-if clicked or "result" not in st.session_state:
+if clicked:
     tables = ["employees", "brands", "processes", "assignments",
               "leaves", "holidays", "overrides"]
     data = {t: load(t) for t in tables}
     roster, gaps = generate_roster(year, month, **data)
     st.session_state.result = (year, month, data, roster, gaps)
 
+if "result" not in st.session_state:
+    st.info("Choose a month and click Generate Roster.")
+    st.stop()
+    
 y, m, data, roster, gaps = st.session_state.result
 st.caption(f"Showing {m}/{y} · Coverage gaps: {len(gaps)}")
 
