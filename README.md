@@ -16,6 +16,10 @@ A browser-based tool that helps an operations manager plan, check and adjust a m
 - Manual roster edits with validation.
 - Manage employees, assignments, processes, holidays, new brands and pod leads.
 
+## How to use:
+
+Enter the password in the sidebar, choose the year and month (the sample data is for January 2027), then click **Generate Roster**. All pages use that roster. Click it again if you change the year or month, or refresh the browser.
+
 ## Approach
 
 The scheduling logic (`scheduler.py`) is kept separate from the screens. It is a rule-based (greedy) scheduler: easy to explain and predictable, though not guaranteed to find the best possible roster.
